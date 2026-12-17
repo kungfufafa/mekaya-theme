@@ -26,7 +26,11 @@
 
     $position ??= method_exists(filament(), 'getUserMenuPosition') ? filament()->getUserMenuPosition() : 'sidebar';
     $isTopbar = enum_exists(\Filament\Enums\UserMenuPosition::class) ? ($position === \Filament\Enums\UserMenuPosition::Topbar) : ($position === 'topbar');
-    $dropdownWidth = enum_exists(\Filament\Support\Enums\Width::class) ? \Filament\Support\Enums\Width::ThreeExtraSmall : \Filament\Support\Enums\MaxWidth::ThreeExtraSmall;
+    // Width::ThreeExtraSmall only exists from Filament v4.11. Referencing it on an
+    // older 4.x host is a fatal "Undefined constant" on every panel page.
+    $dropdownWidth = defined(\Filament\Support\Enums\Width::class.'::ThreeExtraSmall')
+        ? \Filament\Support\Enums\Width::ThreeExtraSmall
+        : \Filament\Support\Enums\Width::ExtraSmall;
 
     $isSidebarCollapsibleOnDesktop = filament()->isSidebarCollapsibleOnDesktop();
     $userName = filament()->getUserName($user);
