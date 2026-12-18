@@ -86,7 +86,8 @@ if (! function_exists('mekaya_database_notifications_position')) {
 if (! function_exists('mekaya_database_notifications_component')) {
     /**
      * The Livewire component class used to render database notifications, or
-     * null when the installed Filament version doesn't expose it.
+     * null when the installed Filament version doesn't expose it. Older
+     * Filament 4 releases (such as 4.2) expose it only on the panel.
      *
      * @return class-string|null
      */
@@ -94,11 +95,17 @@ if (! function_exists('mekaya_database_notifications_component')) {
     {
         $manager = filament();
 
-        if (! method_exists($manager, 'getDatabaseNotificationsLivewireComponent')) {
+        if (method_exists($manager, 'getDatabaseNotificationsLivewireComponent')) {
+            return $manager->getDatabaseNotificationsLivewireComponent();
+        }
+
+        $panel = $manager->getCurrentOrDefaultPanel();
+
+        if ($panel === null || ! method_exists($panel, 'getDatabaseNotificationsLivewireComponent')) {
             return null;
         }
 
-        return $manager->getDatabaseNotificationsLivewireComponent();
+        return $panel->getDatabaseNotificationsLivewireComponent();
     }
 }
 
